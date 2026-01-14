@@ -238,12 +238,20 @@ Address the user directly as "You". Be insightful and constructive.`,
 
     const thinking: ThinkingProcess = JSON.parse(thinkingText);
     console.log("Phase 1 complete - Thinking process captured");
-    
-    // Notify UI of thinking progress
-    onThinkingUpdate?.("resume", thinking.resumeAnalysis.content);
-    onThinkingUpdate?.("preferences", thinking.preferencesAnalysis.content);
-    onThinkingUpdate?.("intersection", thinking.intersectionAnalysis.content);
-    onThinkingUpdate?.("search", thinking.searchStrategy.content);
+
+    // Notify UI of thinking progress (with null checks)
+    if (thinking.resumeAnalysis?.content) {
+      onThinkingUpdate?.("resume", thinking.resumeAnalysis.content);
+    }
+    if (thinking.preferencesAnalysis?.content) {
+      onThinkingUpdate?.("preferences", thinking.preferencesAnalysis.content);
+    }
+    if (thinking.intersectionAnalysis?.content) {
+      onThinkingUpdate?.("intersection", thinking.intersectionAnalysis.content);
+    }
+    if (thinking.searchStrategy?.content) {
+      onThinkingUpdate?.("search", thinking.searchStrategy.content);
+    }
 
     // ============================================================
     // PHASE 2: SEARCH - Use thinking to find real companies
@@ -252,16 +260,16 @@ Address the user directly as "You". Be insightful and constructive.`,
 
     const searchContext = `
 CANDIDATE PROFILE (from analysis):
-${thinking.resumeAnalysis.insights.map(i => `- ${i}`).join('\n')}
+${(thinking.resumeAnalysis?.insights || []).map(i => `- ${i}`).join('\n')}
 
 WHAT THEY WANT:
-${thinking.preferencesAnalysis.insights.map(i => `- ${i}`).join('\n')}
+${(thinking.preferencesAnalysis?.insights || []).map(i => `- ${i}`).join('\n')}
 
 THE SWEET SPOT:
-${thinking.intersectionAnalysis.insights.map(i => `- ${i}`).join('\n')}
+${(thinking.intersectionAnalysis?.insights || []).map(i => `- ${i}`).join('\n')}
 
 SEARCH STRATEGY:
-${thinking.searchStrategy.insights.map(i => `- ${i}`).join('\n')}
+${(thinking.searchStrategy?.insights || []).map(i => `- ${i}`).join('\n')}
 `;
 
     const searchResponse = await ai.models.generateContent({

@@ -111,20 +111,26 @@ const App: React.FC = () => {
   };
 
   const addToHistory = async (file: FileData, data: AnalysisData) => {
+    // Only save to database if user is logged in
+    if (!user) {
+      console.log('User not logged in - skipping database save');
+      return;
+    }
+
     try {
-      console.log('Attempting to save resume:', { 
-        userId: user?.id, 
-        userEmail: user?.email,
+      console.log('Attempting to save resume:', {
+        userId: user.id,
+        userEmail: user.email,
         hasOriginalFile: !!file.originalFile,
-        fileName: file.name 
+        fileName: file.name
       });
-      
-      const newItem = await saveResume(file, data, user?.id, file.originalFile);
-      
+
+      const newItem = await saveResume(file, data, user.id, file.originalFile);
+
       if (newItem) {
         console.log('Resume saved successfully:', newItem.id);
         setHistory([newItem, ...history]);
-        const count = await getResumeCount(user?.id);
+        const count = await getResumeCount(user.id);
         setMatchCount(count);
       } else {
         console.error('saveResume returned null - save failed');

@@ -25,7 +25,7 @@ const ThinkingSection: React.FC<{ thinking: ThinkingProcess }> = ({ thinking }) 
     { key: 'preferencesAnalysis', data: thinking.preferencesAnalysis },
     { key: 'intersectionAnalysis', data: thinking.intersectionAnalysis },
     { key: 'searchStrategy', data: thinking.searchStrategy },
-  ];
+  ].filter(section => section.data != null);
 
   return (
     <div className="mt-8 sm:mt-12 border-t border-gray-100 dark:border-gray-800 pt-6 sm:pt-8">
@@ -67,6 +67,7 @@ const ThinkingSection: React.FC<{ thinking: ThinkingProcess }> = ({ thinking }) 
             <div className="mt-4 sm:mt-6 space-y-2 sm:space-y-3">
               {sections.map(({ key, data }, index) => {
                 const config = SECTION_CONFIG[key];
+                if (!config) return null;
                 const isExpanded = expandedSection === key;
 
                 return (
@@ -89,7 +90,7 @@ const ThinkingSection: React.FC<{ thinking: ThinkingProcess }> = ({ thinking }) 
                       </div>
 
                       <span className="font-medium text-sm sm:text-base text-gray-900 dark:text-white flex-1">
-                        {data.title || config.label}
+                        {data?.title || config.label}
                       </span>
 
                       <motion.div
@@ -112,10 +113,10 @@ const ThinkingSection: React.FC<{ thinking: ThinkingProcess }> = ({ thinking }) 
                           <div className="px-3 sm:px-4 pb-3 sm:pb-4">
                             <div className="pl-7 sm:pl-9 space-y-3 sm:space-y-4">
                               <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                                {data.content}
+                                {data?.content}
                               </p>
 
-                              {data.insights && data.insights.length > 0 && (
+                              {data?.insights && data.insights.length > 0 && (
                                 <div className="space-y-1.5 sm:space-y-2">
                                   <p className="text-[10px] sm:text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                                     Key Insights
@@ -152,12 +153,14 @@ const ThinkingSection: React.FC<{ thinking: ThinkingProcess }> = ({ thinking }) 
   );
 };
 
-export const RoastResult: React.FC<RoastResultProps> = ({ 
-  data, 
+export const RoastResult: React.FC<RoastResultProps> = ({
+  data,
   onReset
 }) => {
+  const hasCompanyMatches = data.careerAdvice?.companyMatches && data.careerAdvice.companyMatches.length > 0;
+
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
@@ -169,7 +172,26 @@ export const RoastResult: React.FC<RoastResultProps> = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.5 }}
       >
-        <TargetCompanies careerAdvice={data.careerAdvice} />
+        {hasCompanyMatches ? (
+          <TargetCompanies careerAdvice={data.careerAdvice} />
+        ) : (
+          <div className="text-center py-12 px-4">
+            <div className="w-16 h-16 bg-orange-100 dark:bg-orange-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span className="text-2xl">🎯</span>
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              Analysis Complete
+            </h3>
+            <p className="text-gray-500 dark:text-gray-400 max-w-md mx-auto mb-4">
+              {data.summary || "We've analyzed your profile. Try again for more detailed startup matches."}
+            </p>
+            {data.markdownContent && (
+              <p className="text-sm text-gray-600 dark:text-gray-300 max-w-lg mx-auto">
+                {data.markdownContent}
+              </p>
+            )}
+          </div>
+        )}
       </motion.div>
 
       {/* AI Thinking Process */}
