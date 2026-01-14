@@ -25,7 +25,7 @@ const ThinkingSection: React.FC<{ thinking: ThinkingProcess }> = ({ thinking }) 
     { key: 'preferencesAnalysis', data: thinking.preferencesAnalysis },
     { key: 'intersectionAnalysis', data: thinking.intersectionAnalysis },
     { key: 'searchStrategy', data: thinking.searchStrategy },
-  ];
+  ].filter(section => section.data != null);
 
   return (
     <div className="mt-8 sm:mt-12 border-t border-gray-100 dark:border-gray-800 pt-6 sm:pt-8">
@@ -89,7 +89,7 @@ const ThinkingSection: React.FC<{ thinking: ThinkingProcess }> = ({ thinking }) 
                       </div>
 
                       <span className="font-medium text-sm sm:text-base text-gray-900 dark:text-white flex-1">
-                        {data.title || config.label}
+                        {data?.title || config.label}
                       </span>
 
                       <motion.div
@@ -112,10 +112,10 @@ const ThinkingSection: React.FC<{ thinking: ThinkingProcess }> = ({ thinking }) 
                           <div className="px-3 sm:px-4 pb-3 sm:pb-4">
                             <div className="pl-7 sm:pl-9 space-y-3 sm:space-y-4">
                               <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                                {data.content}
+                                {data?.content}
                               </p>
 
-                              {data.insights && data.insights.length > 0 && (
+                              {data?.insights && data.insights.length > 0 && (
                                 <div className="space-y-1.5 sm:space-y-2">
                                   <p className="text-[10px] sm:text-xs font-medium text-gray-500 dark:text-gray-500 uppercase tracking-wider">
                                     Key Insights
