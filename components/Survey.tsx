@@ -154,6 +154,11 @@ export const Survey: React.FC<SurveyProps> = ({ onComplete, onSkip }) => {
 
   const currentQuestion = QUESTIONS[currentStep];
 
+  // Guard against undefined currentQuestion during exit animation
+  if (!currentQuestion) {
+    return null;
+  }
+
   const handleNext = () => {
     if (currentQuestion.type === 'text') {
       setPreferences(prev => ({ ...prev, [currentQuestion.id]: inputValue }));

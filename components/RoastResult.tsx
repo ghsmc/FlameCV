@@ -67,6 +67,7 @@ const ThinkingSection: React.FC<{ thinking: ThinkingProcess }> = ({ thinking }) 
             <div className="mt-4 sm:mt-6 space-y-2 sm:space-y-3">
               {sections.map(({ key, data }, index) => {
                 const config = SECTION_CONFIG[key];
+                if (!config) return null;
                 const isExpanded = expandedSection === key;
 
                 return (
