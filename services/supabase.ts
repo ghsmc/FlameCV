@@ -148,6 +148,7 @@ export const deleteResumeFile = async (fileUrl: string): Promise<boolean> => {
 /**
  * Save a resume and its analysis to the database
  * Now uses Supabase Storage instead of storing base64 in DB
+ * Note: Only saves if userId is provided (user is logged in)
  */
 export const saveResume = async (
   file: FileData,
@@ -157,6 +158,13 @@ export const saveResume = async (
 ): Promise<HistoryItem | null> => {
   if (!supabase) {
     console.error('Supabase not initialized');
+    return null;
+  }
+
+  // Don't attempt database operations without a user ID
+  // This prevents RLS policy violations and silent failures
+  if (!userId) {
+    console.log('No userId provided - skipping database save');
     return null;
   }
 

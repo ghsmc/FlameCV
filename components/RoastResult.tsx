@@ -153,12 +153,14 @@ const ThinkingSection: React.FC<{ thinking: ThinkingProcess }> = ({ thinking }) 
   );
 };
 
-export const RoastResult: React.FC<RoastResultProps> = ({ 
-  data, 
+export const RoastResult: React.FC<RoastResultProps> = ({
+  data,
   onReset
 }) => {
+  const hasCompanyMatches = data.careerAdvice?.companyMatches && data.careerAdvice.companyMatches.length > 0;
+
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
@@ -170,7 +172,26 @@ export const RoastResult: React.FC<RoastResultProps> = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.5 }}
       >
-        <TargetCompanies careerAdvice={data.careerAdvice} />
+        {hasCompanyMatches ? (
+          <TargetCompanies careerAdvice={data.careerAdvice} />
+        ) : (
+          <div className="text-center py-12 px-4">
+            <div className="w-16 h-16 bg-orange-100 dark:bg-orange-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span className="text-2xl">🎯</span>
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              Analysis Complete
+            </h3>
+            <p className="text-gray-500 dark:text-gray-400 max-w-md mx-auto mb-4">
+              {data.summary || "We've analyzed your profile. Try again for more detailed startup matches."}
+            </p>
+            {data.markdownContent && (
+              <p className="text-sm text-gray-600 dark:text-gray-300 max-w-lg mx-auto">
+                {data.markdownContent}
+              </p>
+            )}
+          </div>
+        )}
       </motion.div>
 
       {/* AI Thinking Process */}
