@@ -152,7 +152,14 @@ export const Survey: React.FC<SurveyProps> = ({ onComplete, onSkip }) => {
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
-  const currentQuestion = QUESTIONS[currentStep];
+  // Ensure currentStep is always within bounds
+  const safeStep = Math.min(Math.max(0, currentStep), QUESTIONS.length - 1);
+  const currentQuestion = QUESTIONS[safeStep];
+
+  // Guard against edge cases where QUESTIONS might be empty
+  if (!currentQuestion) {
+    return null;
+  }
 
   // Guard against undefined currentQuestion during exit animation
   if (!currentQuestion) {
@@ -168,7 +175,7 @@ export const Survey: React.FC<SurveyProps> = ({ onComplete, onSkip }) => {
     }
 
     if (currentStep < QUESTIONS.length - 1) {
-      setCurrentStep(prev => prev + 1);
+      setCurrentStep(prev => Math.min(prev + 1, QUESTIONS.length - 1));
       setInputValue('');
       setSelectedOptions([]);
     } else {
@@ -189,7 +196,7 @@ export const Survey: React.FC<SurveyProps> = ({ onComplete, onSkip }) => {
     setPreferences(prev => ({ ...prev, [currentQuestion.id]: option }));
     setTimeout(() => {
       if (currentStep < QUESTIONS.length - 1) {
-        setCurrentStep(prev => prev + 1);
+        setCurrentStep(prev => Math.min(prev + 1, QUESTIONS.length - 1));
       } else {
          const finalPrefs: UserPreferences = {
             targetRole: preferences.targetRole as string || "Any",
